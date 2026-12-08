@@ -1,4 +1,4 @@
-const V = "novel-v2", CORE = ["./", "index.html", "css/app.css", "js/00-pwa.js", "js/10-core.js", "js/20-library.js", "js/30-catatan.js", "js/40-tts.js", "js/50-ui.js", "js/60-extras.js", "js/70-init.js", "js/sw-register.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
+const V = "novel-v3", CORE = ["./", "index.html", "css/app.css", "js/00-pwa.js", "js/10-core.js", "js/20-library.js", "js/30-catatan.js", "js/40-tts.js", "js/50-ui.js", "js/60-extras.js", "js/70-init.js", "js/sw-register.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {

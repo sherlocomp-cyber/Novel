@@ -14,12 +14,13 @@ const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>', 
 function sentencesOf(sec){
   const out = [];
   sec.querySelectorAll("h1,p,li").forEach(b => {
+    if(b.closest("[hidden]")) return;
     const nodes = [], w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); let txt = "";
     while(w.nextNode()){ nodes.push({n:w.currentNode, s:txt.length}); txt += w.currentNode.data; }
     if(!nodes.length) return;
     const at = o => { let k = nodes.length - 1; while(k > 0 && nodes[k].s > o) k--; return [nodes[k].n, o - nodes[k].s]; };
     for(const m of txt.matchAll(SENT)){
-      const t = m[0].trim(); if(!/[\p{L}\p{N}]/u.test(t)) continue;
+      const t = speakText(m[0].trim()); if(!/[\p{L}\p{N}]/u.test(t)) continue;
       const a = at(m.index), end = m.index + m[0].trimEnd().length, z = at(end - 1), r = document.createRange();
       r.setStart(a[0], a[1]); r.setEnd(z[0], z[1] + 1); out.push({text:t, range:r});
     }

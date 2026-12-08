@@ -13,7 +13,7 @@ const PROXY_PRIBADI = "https://proxy-novel.syahbuan1525.workers.dev/?url=";
 const DEFAULTS = {
   theme:"ombak", fs:19, ff:"Georgia,serif", lh:17.5, ps:10, w:680, mg:20, ta:"left",
   proxies:["https://corsproxy.io/?url=","https://api.allorigins.win/raw?url=","https://api.codetabs.com/v1/proxy?quest="],
-  myproxy:PROXY_PRIBADI, voice:"", rate:1, asp:6, ttsNext:true, mode:"infinite", auto:true, pre:2, delay:1, goal:30, sel:{}
+  myproxy:PROXY_PRIBADI, voice:"", rate:1, asp:6, ttsNext:true, mode:"infinite", auto:true, pre:2, delay:1, goal:30, sel:{}, skipChars:"", footers:[]
 };
 const S = Object.assign({}, DEFAULTS, store.get("settings", {}));
 if(!S.v11){ S.theme = "ombak"; S.v11 = 1; }   // v11: tema Ombak jadi tampilan awal
@@ -42,6 +42,10 @@ function buildPanel(){
   ["ff","ta"].forEach(k => { $(k).value = S[k]; $(k).onchange = e => { S[k] = e.target.value; applySettings(); }; });
   $("proxies").value = S.proxies.join("\n");
   $("proxies").onchange = e => { S.proxies = e.target.value.split("\n").map(x => x.trim()).filter(Boolean); applySettings(); };
+  $("skipc").value = S.skipChars || "";
+  $("skipc").onchange = e => { S.skipChars = e.target.value.replace(/\s/g, ""); applySettings(); toast("Berlaku saat TTS memutar bab berikutnya."); };
+  $("foot").value = (S.footers || []).join("\n");
+  $("foot").onchange = e => { S.footers = e.target.value.split("\n").map(x => x.trim()).filter(Boolean); applySettings(); document.querySelectorAll("#doc section.ch > div").forEach(hideFooters); };
   $("myproxy").value = S.myproxy;
   $("myproxy").onchange = e => { S.myproxy = e.target.value.trim(); applySettings(); };
 }
@@ -147,7 +151,24 @@ function fill(sec, ch){
   sec.innerHTML = "";
   const h = document.createElement("h1"); h.textContent = ch.title || ch.url;
   const b = document.createElement("div"); b.innerHTML = ch.content;
-  sec.append(h, b); applyMarks(sec);
+  sec.append(h, b); hideFooters(b); applyMarks(sec);
+}
+/* Sembunyikan paragraf footer (mis. promosi situs) dan buang karakter tertentu dari suara */
+function hideFooters(root){
+  root.querySelectorAll("[data-ft]").forEach(e => { e.hidden = false; e.removeAttribute("data-ft"); });
+  const pats = (S.footers || []).map(x => x.trim().toLowerCase()).filter(Boolean);
+  if(!pats.length) return;
+  root.querySelectorAll("p,li,div,blockquote").forEach(e => {
+    if(e.querySelector("p,li,div,blockquote")) return;
+    const t = e.textContent.toLowerCase();
+    if(pats.some(p => t.includes(p))){ e.hidden = true; e.setAttribute("data-ft", "1"); }
+  });
+}
+function speakText(t){
+  const cs = [...new Set([...(S.skipChars || "")].filter(c => !/\s/.test(c)))];
+  if(!cs.length) return t;
+  const re = new RegExp("[" + cs.map(c => c.replace(/[\\\]\[^-]/g, "\\$&")).join("") + "]", "g");
+  return t.replace(re, "").replace(/\s{2,}/g, " ").trim();
 }
 function sectionFor(ch){
   const s = document.createElement("section");
