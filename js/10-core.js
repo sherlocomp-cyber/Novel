@@ -13,11 +13,12 @@ const PROXY_PRIBADI = "https://proxy-novel.syahbuan1525.workers.dev/?url=";
 const DEFAULTS = {
   theme:"ombak", fs:19, ff:"Georgia,serif", lh:17.5, ps:10, w:680, mg:20, ta:"left",
   proxies:["https://corsproxy.io/?url=","https://api.allorigins.win/raw?url=","https://api.codetabs.com/v1/proxy?quest="],
-  myproxy:PROXY_PRIBADI, voice:"", rate:1, asp:6, ttsNext:true, mode:"infinite", auto:true, pre:2, delay:1, goal:30, sel:{}, skipChars:"", footers:[]
+  myproxy:PROXY_PRIBADI, voice:"", rate:1, asp:6, ttsNext:true, mode:"infinite", auto:true, pre:2, delay:1, goal:30, sel:{}, skipChars:"", footers:["If you find any errors ( Ads popup, ads redirect, broken links, non-standard content, etc.. ), Please let us know < report chapter > so we can fix it as soon as possible."]
 };
 const S = Object.assign({}, DEFAULTS, store.get("settings", {}));
 if(!S.v11){ S.theme = "ombak"; S.v11 = 1; }   // v11: tema Ombak jadi tampilan awal
 if(!S.myproxy) S.myproxy = DEFAULTS.myproxy;  // proxy bawaan bila kolom kosong
+if(!S.v12){ if(!(S.footers || []).length) S.footers = DEFAULTS.footers.slice(); S.v12 = 1; }   // v12: footer contoh NovelFull
 const THEMES = ["ombak","buih","otomatis","terang","gelap","sepia","amoled","kertas"];
 
 function applySettings(){
@@ -156,11 +157,12 @@ function fill(sec, ch){
 /* Sembunyikan paragraf footer (mis. promosi situs) dan buang karakter tertentu dari suara */
 function hideFooters(root){
   root.querySelectorAll("[data-ft]").forEach(e => { e.hidden = false; e.removeAttribute("data-ft"); });
-  const pats = (S.footers || []).map(x => x.trim().toLowerCase()).filter(Boolean);
+  const nz = x => x.toLowerCase().replace(/\s+/g, " ").trim();   // abaikan beda spasi/huruf besar
+  const pats = (S.footers || []).map(nz).filter(Boolean);
   if(!pats.length) return;
   root.querySelectorAll("p,li,div,blockquote").forEach(e => {
     if(e.querySelector("p,li,div,blockquote")) return;
-    const t = e.textContent.toLowerCase();
+    const t = nz(e.textContent);
     if(pats.some(p => t.includes(p))){ e.hidden = true; e.setAttribute("data-ft", "1"); }
   });
 }
